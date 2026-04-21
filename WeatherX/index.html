@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherX - Atlanta</title>
+  <meta name="description" content="Modern mobile weather forecasts.">
+  <meta name="theme-color" content="#4b2a8f">
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+
+  <link rel="stylesheet" href="styles/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body id="app-body">
+  <div id="app" class="weather-container">
+    
+    <!-- Animated Clouds Background -->
+    <div class="clouds-bg">
+      <div class="cloud cloud-1"><i data-lucide="cloud"></i></div>
+      <div class="cloud cloud-2"><i data-lucide="cloud"></i></div>
+      <div class="cloud cloud-3"><i data-lucide="cloud"></i></div>
+    </div>
+    
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen active">
+      <div class="splash-content bounce-in">
+        <div class="main-3d-icon float-anim">
+          <!-- Stand-in for 3D icon -->
+          <i data-lucide="cloud-sun" class="icon-xl"></i>
+        </div>
+        <h1 class="splash-title fade-in-delay">Weather<br><span class="text-yellow">ForeCasts</span></h1>
+      </div>
+      <button id="get-started-btn" class="pill-btn fade-in-delay-long">Get Start</button>
+    </div>
+
+    <!-- Theme Background Effects Layer -->
+    <div id="theme-effects" class="theme-layer"></div>
+
+    <!-- Login / Signup Screen -->
+    <section id="screen-login" class="login-screen hide">
+      <div class="auth-box slide-up">
+        <h2>Welcome Back</h2>
+        <p class="auth-sub">Enter to create or reload your account automatically!</p>
+        
+        <div class="input-group">
+          <i data-lucide="user"></i>
+          <input type="text" id="username-input" placeholder="Username" />
+        </div>
+        
+        <div class="input-group">
+          <i data-lucide="lock"></i>
+          <input type="password" id="password-input" placeholder="Password" />
+        </div>
+        
+        <button id="auth-btn" class="pill-btn full-width">Login / Register</button>
+        <p id="auth-msg" class="auth-msg"></p>
+        
+        <button id="appeal-show-btn" class="pill-btn full-width hide" style="background:#ffc107; color:#000; margin-top:10px;">Appeal Ban</button>
+        <div id="appeal-form" class="hide" style="margin-top:10px;">
+           <textarea id="appeal-text" placeholder="Explain why your ban should be lifted..." style="width:100%; border-radius:10px; padding:10px; margin-bottom:10px; resize:none; font-family:inherit; border:1px solid var(--card-border); background:rgba(255,255,255,0.1); color:#fff; height:80px;"></textarea>
+           <button id="submit-appeal-btn" class="pill-btn full-width" style="background:#a8ff78; color:#000;">Submit Appeal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Screens -->
+    <main id="main-content" class="hide">
+      
+      <!-- Top Navigation -->
+      <header class="mobile-top-bar" style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap: 10px; flex: 1; position:relative;">
+            <input type="text" id="location-search" placeholder="Search City..." style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4); border-radius:15px; padding:5px 10px; color:#fff; width:120px; outline:none; font-size:12px;" />
+            <button id="search-btn" style="background:transparent; border:none; color:#fff; cursor:pointer;"><i data-lucide="search" style="width:16px;height:16px;"></i></button>
+            <div id="search-results-dropdown" class="hide" style="position: absolute; top: 35px; left: 0; background: var(--card-bg); width: 200px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 1000; display:flex; flex-direction:column; overflow:hidden;"></div>
+        </div>
+        <div class="right-icons" style="display:flex; align-items:center; gap:10px;">
+          <button id="unit-toggle" style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4); border-radius:15px; padding:2px 10px; color:#fff; cursor:pointer; font-weight:bold;">°F</button>
+          <span id="update-log-btn" style="cursor:pointer; display:flex;" title="Update Logs"><i data-lucide="bell" style="width:16px; height:16px;"></i></span>
+          <span id="stats-btn" style="cursor:pointer; display:flex;" title="Stats & Mindfulness"><i data-lucide="bar-chart-2" class="signal-icon"></i></span>
+          <i data-lucide="battery" class="battery-icon"></i>
+          <span id="top-sign-out" style="cursor:pointer; display:flex;" title="Sign Out"><i data-lucide="log-out" style="width:16px; height:16px;"></i></span>
+        </div>
+      </header>
+
+      <!-- Home Screen -->
+      <section id="screen-home" class="screen show">
+        <div class="home-top fade-in">
+          <div class="weather-big-icon float-anim">
+            <i id="home-main-icon" data-lucide="cloud-rain" class="icon-xxl"></i>
+          </div>
+          <h2 id="home-temp" class="massive-temp pulse-anim">Wait</h2>
+          <p id="home-desc" class="desc-text">Fetching...</p>
+          <div id="home-location-name" style="font-size:14px; font-weight:bold; letter-spacing:2px; margin-top:5px; margin-bottom:5px; color:#a8ff78; text-transform:uppercase;">ATLANTA</div>
+          <p id="home-highlow" class="highlow-text">Max: --° Min: --°</p>
+          <button id="home-badges-btn" class="pill-btn slide-down" style="background:var(--card-bg); color:var(--text-color); margin-top:10px; font-size:12px; padding:8px 15px;"><i data-lucide="award" style="width:14px;height:14px;vertical-align:middle;"></i> My Badge Progress</button>
+        </div>
+        
+        <div class="home-illustration float-anim-slow">
+          <!-- Abstract representation of the house -->
+          <div class="house-graphic">
+            <i data-lucide="home" style="width: 80px; height: 80px; color: rgba(255,255,255,0.9)"></i>
+          </div>
+        </div>
+
+        <div class="bottom-card slide-up" style="padding-top: 15px;">
+          <!-- Graph Tabs -->
+          <div style="display:flex; gap:15px; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:5px; font-size:14px;">
+             <span id="tab-temp" style="font-weight:bold; cursor:pointer; border-bottom:2px solid #ffcc00; padding-bottom:3px; color:#ffcc00;">Temperature</span>
+             <span id="tab-precip" style="cursor:pointer; color:rgba(255,255,255,0.7);">Precipitation</span>
+             <span id="tab-wind" style="cursor:pointer; color:rgba(255,255,255,0.7);">Wind</span>
+          </div>
+          <!-- Graph Container -->
+          <div id="graph-container" style="position:relative; width:100%; height:120px; margin-top:20px;">
+             <!-- SVG path built dynamically in JS -->
+             <svg id="hourly-chart" viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%; height:100%; display:block;">
+                <path id="hourly-curve" d="M0,100 L100,100 Z" fill="rgba(255, 204, 0, 0.2)" stroke="#ffcc00" stroke-width="2"></path>
+             </svg>
+             <!-- Data tags overlay -->
+             <div id="graph-labels-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:5px; pointer-events:none;">
+                <!-- JS injected tags -->
+             </div>
+          </div>
+          <!-- Time Bottom Tags -->
+          <div id="graph-times" style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px; color:rgba(255,255,255,0.7);">
+             <span>--:--</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Details / 7-Day Forecast Screen -->
+      <section id="screen-details" class="screen hide">
+        <div class="details-header slide-down">
+          <h2 id="loc-name">Atlanta</h2>
+          <p id="details-highlow" class="highlow-text">Max: --° Min: --°</p>
+        </div>
+
+        <div class="section-title fade-in" style="margin-top: 20px;">7-Days Forecasts</div>
+        
+        <div class="seven-day-scroll fade-in-delay" id="daily-scroll">
+          <div class="skeleton-card"></div><div class="skeleton-card"></div>
+        </div>
+
+        <div class="grid-cards fade-in-delay-long">
+          <div class="wide-card">
+            <div class="card-top">
+              <i data-lucide="target"></i> AIR QUALITY
+            </div>
+            <h3 class="card-primary-val" id="uv-health">Loading...</h3>
+          </div>
+
+          <div class="row-cards">
+            <div class="square-card">
+              <div class="card-top"><i data-lucide="sunrise"></i> SUNRISE</div>
+              <h3 id="sunrise-time">--:-- AM</h3>
+              <p class="sub-text" id="sunset-time">Sunset: --:-- PM</p>
+            </div>
+            <div class="square-card">
+              <div class="card-top"><i data-lucide="sun"></i> UV INDEX</div>
+              <h3 id="uv-val">--</h3>
+              <p class="sub-text" id="uv-desc">Loading</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats & Mindfulness Screen -->
+      <section id="screen-stats" class="screen hide">
+         <div class="details-header slide-down">
+           <h2>Your Overview</h2>
+           <p class="highlow-text">Time Spent & Mindfulness</p>
+         </div>
+
+         <div class="grid-cards fade-in" style="margin-top:20px;">
+           <div class="wide-card" style="text-align:center;">
+             <div class="card-top" style="justify-content:center;"><i data-lucide="clock"></i> LIVE CLOCK</div>
+             <h3 class="card-primary-val" id="stats-real-clock" style="font-size:32px; letter-spacing:2px;">--:--:--</h3>
+           </div>
+
+           <div class="row-cards">
+             <div class="square-card" style="text-align:center;">
+               <div class="card-top" style="justify-content:center;"><i data-lucide="activity"></i> TIME SPENT</div>
+               <h3 id="stats-time-spent" style="font-size:24px; margin:10px 0;">0m</h3>
+             </div>
+             <div class="square-card" style="text-align:center;">
+               <div class="card-top" style="justify-content:center;"><i data-lucide="timer"></i> STOPWATCH</div>
+               <h3 id="stats-stopwatch" style="font-size:24px; margin:10px 0;">00:00</h3>
+               <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
+                 <button id="sw-start" style="background:#a8ff78; color:#000; border:none; border-radius:8px; padding:5px 10px; cursor:pointer;" title="Start"><i data-lucide="play" style="width:18px;height:18px;vertical-align:middle;"></i></button>
+                 <button id="sw-stop" style="background:#ff4d4d; color:#fff; border:none; border-radius:8px; padding:5px 10px; cursor:pointer;" title="Stop"><i data-lucide="square" style="width:18px;height:18px;vertical-align:middle;"></i></button>
+                 <button id="sw-reset" style="background:#ffcc00; color:#000; border:none; border-radius:8px; padding:5px 10px; cursor:pointer;" title="Reset"><i data-lucide="rotate-ccw" style="width:18px;height:18px;vertical-align:middle;"></i></button>
+               </div>
+             </div>
+           </div>
+         </div>
+
+         <!-- Badges extracted to screen-badges -->
+
+         <div class="section-title fade-in" style="margin-top: 30px; text-align:center;">Meditation Mode</div>
+         <div class="auth-box fade-in" style="margin-top: 10px; background:var(--card-bg); text-align:center; padding-bottom:40px; position:relative;">
+             <p class="sub-text" style="margin-bottom:30px;">Sync your breathing with the circle.</p>
+             
+             <!-- Meditation Circle Animation -->
+             <div id="meditate-circle" class="breathe-circle"></div>
+             
+             <h3 id="meditate-instruction" style="position:absolute; top:65%; left:50%; transform:translate(-50%, -50%); font-size:18px; z-index:10; pointer-events:none; transition: opacity 0.5s;">Ready</h3>
+             
+             <button id="meditate-toggle" class="pill-btn full-width" style="margin-top:50px; background:var(--accent-color); color:#fff;">Start Session</button>
+         </div>
+      </section>
+
+      <!-- Achievement Badges Screen -->
+      <section id="screen-badges" class="screen hide">
+        <div class="details-header slide-down" style="padding-bottom:10px;">
+          <h2>Achievements</h2>
+          <p class="highlow-text">Your WeatherX Credentials</p>
+        </div>
+        
+        <div class="grid-cards fade-in" style="margin-top:20px; display:flex; gap:10px;">
+           <div class="square-card" style="flex:1; text-align:center; padding:10px;">
+              <div style="font-size:10px; color:var(--text-dim);">EASY</div>
+              <div id="tally-easy" style="font-size:20px; font-weight:bold; color:#17a2b8;">0</div>
+           </div>
+           <div class="square-card" style="flex:1; text-align:center; padding:10px;">
+              <div style="font-size:10px; color:var(--text-dim);">MEDIUM</div>
+              <div id="tally-medium" style="font-size:20px; font-weight:bold; color:#ffc107;">0</div>
+           </div>
+           <div class="square-card" style="flex:1; text-align:center; padding:10px;">
+              <div style="font-size:10px; color:var(--text-dim);">HARD</div>
+              <div id="tally-hard" style="font-size:20px; font-weight:bold; color:#ff4d4d;">0</div>
+           </div>
+           <div class="square-card" style="flex:1; text-align:center; padding:10px;">
+              <div style="font-size:10px; color:var(--text-dim);">RARE</div>
+              <div id="tally-rare" style="font-size:20px; font-weight:bold; color:#e83e8c;">0</div>
+           </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
+           <div class="section-title fade-in" style="margin:0;">Unlocked Badges</div>
+           <button id="view-all-badges-btn" class="pill-btn" style="background:#5c2d91; color:#fff; font-size:12px; padding:5px 10px;">Directory Library</button>
+        </div>
+        
+        <div id="user-badges-container" class="grid-cards fade-in" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding-bottom:100px;">
+            <!-- JS Inject Badges here -->
+        </div>
+
+        <div id="all-badges-container" class="grid-cards hide fade-in" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding-bottom:100px;">
+            <!-- JS Inject All Dictionary Badges here -->
+        </div>
+      </section>
+
+      <!-- Badge Click Details Modal -->
+      <div id="badge-details-modal" class="hide" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.8); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+         <div class="auth-box fade-in" style="width:80%; text-align:center; position:relative; overflow:hidden;">
+            <button id="close-badge-modal" style="position:absolute; top:10px; right:10px; background:transparent; border:none; color:#fff; font-size:20px; font-weight:bold;">&times;</button>
+            <div id="modal-badge-rarity" style="margin-top:10px; font-size:12px; font-weight:bold; letter-spacing:1px; margin-bottom:5px;"></div>
+            <i id="modal-badge-icon" data-lucide="award" style="width:60px; height:60px; margin:10px auto;"></i>
+            <h3 id="modal-badge-name" style="margin-bottom:10px; font-size:22px;"></h3>
+            <p id="modal-badge-desc" style="color:var(--text-dim); font-size:14px; margin-bottom:20px; line-height:1.4;"></p>
+         </div>
+      </div>
+
+      <!-- Update Log Modal -->
+      <div id="update-log-modal" class="hide" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.8); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+         <div class="auth-box fade-in" style="width:85%; max-height:80vh; position:relative; overflow-y:auto; padding-top:40px;">
+            <button id="close-update-modal" style="position:absolute; top:10px; right:15px; background:transparent; border:none; color:#fff; font-size:24px; font-weight:bold;">&times;</button>
+            <h2 style="color:#ffcc00; margin-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:10px;"><i data-lucide="file-text" style="vertical-align:middle; width:20px; height:20px;"></i> Server Update Log</h2>
+            <div id="update-log-content" style="color:#fff; font-size:14px; line-height:1.6; white-space:pre-wrap;">No recent updates have been broadcasted.</div>
+            <button id="update-log-ok-btn" class="pill-btn full-width" style="margin-top:20px; background:var(--accent-color); border:none; color:#fff;">Awesome!</button>
+         </div>
+      </div>
+
+      <!-- Theme Settings Screen -->
+      <section id="screen-settings" class="screen hide">
+        <div class="details-header slide-down">
+          <h2>App Themes</h2>
+          <p class="highlow-text">Customize your experience</p>
+        </div>
+        
+        <div class="theme-options-grid fade-in-delay">
+          <button class="theme-row-btn active" data-theme="theme-default">
+            <i data-lucide="cloud" class="t-icon"></i> 
+            <span>Default Purple</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-day">
+            <i data-lucide="sun" class="t-icon"></i> 
+            <span>Sunny Day</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-night">
+            <i data-lucide="moon" class="t-icon"></i> 
+            <span>Starry Night</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-mountains">
+            <i data-lucide="mountain" class="t-icon"></i> 
+            <span>Mountains</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-rainy">
+            <i data-lucide="cloud-rain" class="t-icon"></i> 
+            <span>Rainy Frogs</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-roku">
+            <i data-lucide="tv" class="t-icon" style="color: #c951f2"></i> 
+            <span>Roku City Purple</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-cyber">
+            <i data-lucide="zap" class="t-icon" style="color: #00ffff"></i> 
+            <span>Cyberpunk Neon</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-sunset">
+            <i data-lucide="sunset" class="t-icon" style="color: #ff7e5f"></i> 
+            <span>Sunset Beach</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-forest">
+            <i data-lucide="tree-pine" class="t-icon" style="color: #71b280"></i> 
+            <span>Deep Forest</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-desert">
+            <i data-lucide="sun-dim" class="t-icon" style="color: #F9D423"></i> 
+            <span>Desert Heat</span>
+          </button>
+          <button class="theme-row-btn" data-theme="theme-arcade">
+            <i data-lucide="gamepad-2" class="t-icon" style="color: #ffcc00"></i> 
+            <span>Arcade Pixel</span>
+          </button>
+        </div>
+        
+        <div class="auth-box fade-in" style="margin-top:20px; text-align:center; padding:15px; margin-bottom:20px;">
+           <h4 style="margin-bottom:10px;"><i data-lucide="bug" style="width:16px; height:16px; vertical-align:middle;"></i> Report a Bug</h4>
+           <textarea id="bug-report-input" placeholder="Describe the glitch you found..." style="width:100%; border-radius:10px; padding:10px; margin-bottom:10px; height:60px; resize:none; font-family:inherit; border:1px solid var(--card-border); background:rgba(255,255,255,0.1); color:#fff;"></textarea>
+           <button id="submit-bug-btn" class="pill-btn full-width" style="background:#ffc107; color:#000;">Submit Bug Report</button>
+           <p id="bug-report-msg" style="color:#a8ff78; margin-top:5px; font-size:12px;"></p>
+        </div>
+
+        <div style="text-align: center; padding-bottom: 80px;">
+            <button id="sign-out-btn" class="pill-btn" style="background:#ff4d4d; color:#fff; border:none; width:80%;">
+               <i data-lucide="log-out" style="width:16px; height:16px; margin-right:5px; vertical-align:middle;"></i> Sign Out
+            </button>
+        </div>
+      </section>
+
+      <!-- F8 Secret Admin Login Screen -->
+      <section id="screen-admin-login" class="screen hide">
+        <div class="auth-box fade-in" style="margin-top: 20vh;">
+          <h2 style="color:#ff4d4d">System Override</h2>
+          <p class="auth-sub">Enter classified credentials.</p>
+          <div class="input-group"><i data-lucide="user"></i><input type="text" id="admin-user-input" placeholder="Username" /></div>
+          <div class="input-group"><i data-lucide="lock"></i><input type="password" id="admin-pass-input" placeholder="Password" /></div>
+          <button id="f8-verify-btn" class="pill-btn full-width" style="background:#ff4d4d; color:#fff; box-shadow:none;">Authorize</button>
+          <div id="f8-error" style="color:#ff4d4d; font-size:12px; margin-top:10px; text-align:center;"></div>
+          <button id="close-f8-btn" class="pill-btn full-width" style="background:transparent; border:1px solid #fff; margin-top:10px;">Abort</button>
+        </div>
+      </section>
+
+      <!-- User Support Chat Screen -->
+      <section id="screen-support" class="screen hide">
+         <div class="details-header slide-down">
+           <h2>Live Chat</h2>
+           <p class="highlow-text">Connecting to Support...</p>
+         </div>
+         <div class="chat-history fade-in" id="user-chat-history">
+           <!-- Bubbles go here -->
+         </div>
+         <div class="chat-input-row fade-in">
+           <input type="text" id="user-chat-input" placeholder="Type a message..." />
+           <button id="user-chat-send">Send</button>
+         </div>
+         <div style="text-align: center; margin-top: 10px;">
+            <button id="back-from-support" class="pill-btn" style="background:transparent; border:1px solid #fff;">Exit Chat</button>
+         </div>
+      </section>
+
+      <!-- Support Rating Popup -->
+      <div id="rating-modal" class="hide" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+         <div class="auth-box fade-in" style="margin-top:0; padding:40px; text-align:center; background:var(--card-bg); border:1px solid var(--card-border);">
+            <h2>Rate your Chat!</h2>
+            <p class="sub-text">How was our support?</p>
+            <div id="star-box" style="font-size:40px; color:#555; cursor:pointer; margin: 20px 0;">
+               <span class="rating-star" data-val="1">★</span>
+               <span class="rating-star" data-val="2">★</span>
+               <span class="rating-star" data-val="3">★</span>
+               <span class="rating-star" data-val="4">★</span>
+               <span class="rating-star" data-val="5">★</span>
+            </div>
+            <button id="skip-rating-btn" class="pill-btn full-width" style="background:#555;">Skip</button>
+         </div>
+      </div>
+
+      <!-- Admin Support Inbox Screen -->
+      <section id="screen-support-inbox" class="screen hide">
+         <div class="details-header slide-down">
+           <h2>Admin Live Desk</h2>
+           <p class="highlow-text">Active User Threads <span id="queue-count" style="background:#ffcc00; color:#000; border-radius:12px; padding:2px 8px; font-weight:bold; margin-left:5px;">0 in Queue</span></p>
+         </div>
+         
+         <button id="admin-export-logs" class="pill-btn full-width" style="margin-top:10px; background:var(--accent-color); color:#fff; border:none; margin-bottom:10px;"><i data-lucide="download"></i> Export Server Logs</button>
+         <button id="admin-publish-update" class="pill-btn full-width" style="background:#ff9ff3; color:#000; border:none; margin-bottom:10px; font-weight:bold;"><i data-lucide="upload-cloud"></i> Broadcast Server Update</button>
+         <button id="admin-view-appeals" class="pill-btn full-width" style="background:#17a2b8; color:#fff; border:none; margin-bottom:10px;">View Ban Appeals</button>
+         <button id="admin-manage-bots" class="pill-btn full-width" style="background:#5c2d91; color:#fff; border:none; margin-bottom:10px;"><i data-lucide="bot"></i> Manage Custom Bots</button>
+         <button id="admin-view-bugs" class="pill-btn full-width" style="background:#e83e8c; color:#fff; border:none; margin-bottom:10px;"><i data-lucide="bug"></i> View Bug Reports</button>
+
+         <div id="support-ticket-list" class="grid-cards fade-in" style="margin-top:10px; max-height:50vh; overflow-y:auto;">
+           <!-- JS populates Thread Cards here -->
+         </div>
+         
+         <div id="admin-appeals-view" class="hide" style="margin-top:10px;">
+            <button id="admin-close-appeals" style="margin-bottom:10px; background:transparent; color:#a8ff78; border:none; font-weight:bold; font-size:16px;">← Back to Inbox</button>
+            <div id="appeals-list" class="grid-cards fade-in" style="max-height:50vh; overflow-y:auto;">
+                <!-- JS populates Appeal Cards here -->
+            </div>
+         </div>
+
+         <div id="admin-bots-view" class="hide" style="margin-top:10px;">
+            <button id="admin-close-bots" style="margin-bottom:10px; background:transparent; color:#a8ff78; border:none; font-weight:bold; font-size:16px;">← Back to Inbox</button>
+            <div class="auth-box fade-in" style="margin-bottom:20px; text-align:left;">
+               <h4>Create New Bot</h4>
+               <input type="text" id="bot-name-input" placeholder="Bot Name (e.g. RadarBot)" style="width:100%; border-radius:10px; padding:10px; margin-top:5px; margin-bottom:10px; font-family:inherit; background:rgba(255,255,255,0.1); color:#fff; border:1px solid var(--card-border);" />
+               <input type="text" id="bot-keys-input" placeholder="Keywords (comma separated)" style="width:100%; border-radius:10px; padding:10px; margin-bottom:10px; font-family:inherit; background:rgba(255,255,255,0.1); color:#fff; border:1px solid var(--card-border);" />
+               <textarea id="bot-resp-input" placeholder="Bot Response text..." style="width:100%; border-radius:10px; padding:10px; margin-bottom:10px; height:60px; resize:none; font-family:inherit; background:rgba(255,255,255,0.1); color:#fff; border:1px solid var(--card-border);"></textarea>
+               <button id="add-bot-btn" class="pill-btn full-width" style="background:#a8ff78; color:#000;">Deploy Bot</button>
+            </div>
+            
+            <h4>Active Custom Bots</h4>
+            <div id="bots-list" class="grid-cards fade-in" style="max-height:40vh; overflow-y:auto; margin-top:10px;">
+                <!-- JS populates Custom Bots here -->
+            </div>
+         </div>
+
+         <div id="admin-bugs-view" class="hide" style="margin-top:10px;">
+            <button id="admin-close-bugs" style="margin-bottom:10px; background:transparent; color:#a8ff78; border:none; font-weight:bold; font-size:16px;">← Back to Inbox</button>
+            <div id="bugs-list" class="grid-cards fade-in" style="max-height:50vh; overflow-y:auto;">
+                <!-- JS populates Bug Cards here -->
+            </div>
+         </div>
+         
+         <!-- Hidden Active Thread Viewer -->
+         <div id="admin-active-thread" class="hide" style="margin-top:10px;">
+           <button id="admin-close-thread" style="margin-bottom:10px; background:transparent; color:#a8ff78; border:none; font-weight:bold; font-size:16px;">← Back to Inbox</button>
+           <h3 id="admin-chat-with-name" style="margin-bottom:10px;"></h3>
+           <div class="chat-history" id="admin-chat-history"></div>
+           <div class="chat-input-row">
+             <input type="text" id="admin-chat-input" placeholder="Reply to user..." />
+             <button id="admin-chat-send">Reply</button>
+           </div>
+           
+           <div id="mod-panel-badges" style="display:flex; justify-content:space-between; margin-top:10px;">
+              <button id="mod-award-badge" class="pill-btn" style="flex:1; margin-right:5px; background:#ffc107; color:#000; font-size:12px; padding:5px; box-shadow:none;" title="Award Golden Bug"><i data-lucide="bug"></i></button>
+              <button id="mod-award-cc" class="pill-btn" style="flex:1; margin-right:5px; background:#5c2d91; color:#fff; font-size:12px; padding:5px; box-shadow:none;" title="Award Content Creator"><i data-lucide="video"></i></button>
+              <button id="mod-award-admin" class="pill-btn" style="flex:1; background:#e83e8c; color:#fff; font-size:12px; padding:5px; box-shadow:none;" title="Award Admin Badge"><i data-lucide="shield-check"></i></button>
+           </div>
+
+           <div id="mod-panel" style="display:flex; justify-content:space-between; margin-top:5px;">
+              <button id="mod-warn-btn" class="pill-btn" style="flex:1; margin-right:5px; background:#ffc107; color:#000; font-size:12px; padding:5px; box-shadow:none;">Warn</button>
+              <button id="mod-kick-btn" class="pill-btn" style="flex:1; margin-right:5px; background:#fd7e14; color:#fff; font-size:12px; padding:5px; box-shadow:none;">Kick</button>
+              <button id="mod-ban-btn" class="pill-btn" style="flex:1; margin-right:5px; background:#dc3545; color:#fff; font-size:12px; padding:5px; box-shadow:none;">Ban</button>
+              <button id="mod-delete-btn" class="pill-btn" style="flex:1; background:#6c757d; color:#fff; font-size:12px; padding:5px; box-shadow:none;">Del</button>
+           </div>
+         </div>
+
+         <div style="text-align: center; margin-top: 20px;">
+            <button id="back-from-admin" class="pill-btn" style="background:transparent; border:1px solid #fff;">Lock System</button>
+         </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Action Button for Support -->
+    <button id="fab-support" class="pill-btn hide" style="position:fixed; bottom:100px; right:20px; z-index:100; border-radius:50%; width:60px; height:60px; padding:0; box-shadow:0 10px 25px rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center;">
+       <i data-lucide="message-circle" style="width:30px; height:30px;"></i>
+    </button>
+
+    <!-- Floating Action Button for Admin Panel -->
+    <button id="fab-admin" class="pill-btn hide" style="position:fixed; bottom:170px; right:20px; z-index:100; border-radius:50%; width:60px; height:60px; padding:0; background:#ff4d4d; box-shadow:0 10px 25px rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center;">
+       <i data-lucide="shield" style="width:30px; height:30px; color:#fff;"></i>
+    </button>
+
+    <!-- Bottom Nav -->
+    <nav id="bottom-nav" class="bottom-nav hide">
+      <button class="nav-btn" data-target="screen-settings"><i data-lucide="palette"></i></button>
+      <button class="nav-btn center-btn active" data-target="screen-home"><i data-lucide="plus"></i></button>
+      <button class="nav-btn" data-target="screen-details"><i data-lucide="menu"></i></button>
+    </nav>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script src="js/weatherApi.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').then(registration => {
+          console.log('ServiceWorker registration successful with scope: ', registration.scope);
+        }).catch(err => {
+          console.log('ServiceWorker registration failed: ', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
